@@ -18,6 +18,15 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from '@/components/ui/sheet';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
 import { Search, Download, Edit, Trash2, ChevronLeft, ChevronRight } from 'lucide-react';
 
 const fetchPosts = async () => {
@@ -28,6 +37,10 @@ const fetchPosts = async () => {
 function App() {
   const [searchQuery, setSearchQuery] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
+  const [isSheetOpen, setIsSheetOpen] = useState(false);
+  const [selectedPost, setSelectedPost] = useState(null);
+  const [editTitle, setEditTitle] = useState('');
+  const [editBody, setEditBody] = useState('');
   const itemsPerPage = 10;
 
   const { data: posts, isLoading, error } = useQuery({
@@ -45,8 +58,21 @@ function App() {
   const startIndex = (currentPage - 1) * itemsPerPage;
   const paginatedPosts = filteredPosts.slice(startIndex, startIndex + itemsPerPage);
 
-  const handleEdit = (id) => {
-    alert(`Edit post ${id}`);
+  const handleEdit = (post) => {
+    setSelectedPost(post);
+    setEditTitle(post.title);
+    setEditBody(post.body);
+    setIsSheetOpen(true);
+  };
+
+  const handleSave = () => {
+    console.log('Saving post:', {
+      id: selectedPost.id,
+      title: editTitle,
+      body: editBody
+    });
+    alert(`Post ${selectedPost.id} updated successfully!`);
+    setIsSheetOpen(false);
   };
 
   const handleDelete = (id) => {
@@ -79,7 +105,7 @@ function App() {
           <p className="text-gray-600">View and manage your data records</p>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-4 mb-6 relative z-10">
+        <div className="flex flex-wrap items-center justify-between gap-4 mb-6 relative z-50">
           <div className="flex items-center gap-3">
             <Select>
               <SelectTrigger className="w-[140px]">
@@ -137,7 +163,7 @@ function App() {
           </div>
         </div>
 
-        <div className="bg-white rounded-lg border">
+        <div className="bg-white rounded-lg border overflow-hidden relative z-0">
           <Table>
             <TableHeader className="bg-gray-100">
               <TableRow>
@@ -169,7 +195,7 @@ function App() {
                         <Button
                           variant="outline"
                           size="sm"
-                          onClick={() => handleEdit(post.id)}
+                          onClick={() => handleEdit(post)}
                         >
                           <Edit className="h-4 w-4" />
                         </Button>
@@ -242,6 +268,79 @@ function App() {
           </div>
         </div>
       </div>
+
+      
+<Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
+  <SheetContent className="overflow-y-auto">
+    <SheetHeader>
+      <SheetTitle>Edit Post</SheetTitle>
+      <SheetDescription>
+        Make changes to post #{selectedPost?.id}. Click save when you're done.
+      </SheetDescription>
+    </SheetHeader>
+    
+    <div className="space-y-5 mt-6">
+      <div className="space-y-2">
+        <Label htmlFor="post-id" className="text-gray-700 font-medium">Post ID</Label>
+        <Input
+          id="post-id"
+          value={`#${selectedPost?.id}`}
+          disabled
+          className="bg-gray-50 border-gray-200"
+        />
+      </div>
+
+      <div className="space-y-2">
+        <Label htmlFor="user-id" className="text-gray-700 font-medium">User ID</Label>
+        <Input
+          id="user-id"
+          value={`User ${selectedPost?.userId}`}
+          disabled
+          className="bg-gray-50 border-gray-200"
+        />
+      </div>
+
+      <div className="space-y-2">
+        <Label htmlFor="title" className="text-gray-700 font-medium">Title</Label>
+        <Input
+          id="title"
+          value={editTitle}
+          onChange={(e) => setEditTitle(e.target.value)}
+          placeholder="Enter post title"
+          className="border-gray-300 focus:border-blue-500 focus:ring-blue-500"
+        />
+      </div>
+
+      <div className="space-y-2">
+        <Label htmlFor="description" className="text-gray-700 font-medium">Description</Label>
+        <Textarea
+          id="description"
+          value={editBody}
+          onChange={(e) => setEditBody(e.target.value)}
+          placeholder="Enter post description"
+          rows={8}
+          className="border-gray-300 focus:border-blue-500 focus:ring-blue-500"
+        />
+      </div>
+
+      <div className="flex gap-3 pt-6">
+        <Button 
+          onClick={handleSave} 
+          className="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-medium"
+        >
+          Save Changes
+        </Button>
+        <Button 
+          variant="outline" 
+          onClick={() => setIsSheetOpen(false)}
+          className="flex-1 border-gray-300 text-gray-700 hover:bg-gray-50"
+        >
+          Cancel
+        </Button>
+      </div>
+    </div>
+  </SheetContent>
+</Sheet>
     </div>
   );
 }
